@@ -8,6 +8,7 @@ public class Libro {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(length = 1000) // Algunos títulos antiguos superan los 255 caracteres
     private String titulo;
     private String idioma;
 

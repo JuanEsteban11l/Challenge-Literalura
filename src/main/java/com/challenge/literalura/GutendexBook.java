@@ -2,10 +2,13 @@ package com.challenge.literalura;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import java.util.List;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GutendexBook {
     private String title;
-    private String[] authors;
+    private List<GutendexAuthor> authors = List.of();
+    private List<String> languages = List.of();
 
     public String getTitle() {
         return title;
@@ -15,18 +18,19 @@ public class GutendexBook {
         this.title = title;
     }
 
-    public String[] getAuthors() {
+    public List<GutendexAuthor> getAuthors() {
         return authors;
     }
 
-    public void setAuthors(String[] authors) {
+    public void setAuthors(List<GutendexAuthor> authors) {
         this.authors = authors;
     }
 
-    public String getAuthorsString() {
-        if (authors == null || authors.length == 0) {
-            return "Desconocido";
-        }
-        return String.join(", ", authors);
+    public List<String> getLanguages() {
+        return languages;
+    }
+
+    public void setLanguages(List<String> languages) {
+        this.languages = languages;
     }
 }

@@ -1,34 +1,32 @@
 package com.challenge.literalura;
 
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.http.ResponseEntity;
+
+import java.util.Optional;
 
 @Service
 public class GutendexService {
 
-    private final String API_URL = "https://gutendex.com/books?search=";
+    // {titulo} lo rellena RestTemplate, que también codifica espacios y símbolos como &.
+    private static final String API_URL = "https://gutendex.com/books/?search={titulo}";
 
-    public void buscarLibroPorTitulo(String titulo) {
-        RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
 
-        try {
-            // Construir la URL de la búsqueda
-            String url = API_URL + titulo;
+    public GutendexService() {
+        SimpleClientHttpRequestFactory conexion = new SimpleClientHttpRequestFactory();
+        conexion.setConnectTimeout(10_000);
+        conexion.setReadTimeout(60_000); // Gutendex puede tardar bastante en búsquedas nuevas
+        this.restTemplate = new RestTemplate(conexion);
+    }
 
-            // Hacer la solicitud GET
-            ResponseEntity<GutendexResponse> response = restTemplate.getForEntity(url, GutendexResponse.class);
-
-            // Procesar la respuesta
-            if (response.getBody() != null && response.getBody().getResults().size() > 0) {
-                System.out.println("\nLibros encontrados en Gutendex:");
-                response.getBody().getResults().forEach(libro ->
-                        System.out.println("- " + libro.getTitle() + " (Autor: " + libro.getAuthorsString() + ")"));
-            } else {
-                System.out.println("\nNo se encontraron libros con el título: " + titulo);
-            }
-        } catch (Exception e) {
-            System.out.println("\nOcurrió un error al buscar el libro: " + e.getMessage());
+    // Devuelve el primer resultado, o vacío si no hay ninguno.
+    public Optional<GutendexBook> buscarLibroPorTitulo(String titulo) {
+        GutendexResponse respuesta = restTemplate.getForObject(API_URL, GutendexResponse.class, titulo);
+        if (respuesta == null || respuesta.getResults() == null) {
+            return Optional.empty();
         }
+        return respuesta.getResults().stream().findFirst();
     }
 }

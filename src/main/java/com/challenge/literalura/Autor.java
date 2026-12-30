@@ -10,8 +10,7 @@ public class Autor {
     private Long id;
 
     private String nombre;
-    private String nacionalidad;
-    private int anioNacimiento;
+    private Integer anioNacimiento; // Puede ser null si no se conoce
     private Integer anioMuerte; // Puede ser null si el autor sigue vivo
 
     @OneToMany(mappedBy = "autor", cascade = CascadeType.ALL)
@@ -34,19 +33,11 @@ public class Autor {
         this.nombre = nombre;
     }
 
-    public String getNacionalidad() {
-        return nacionalidad;
-    }
-
-    public void setNacionalidad(String nacionalidad) {
-        this.nacionalidad = nacionalidad;
-    }
-
-    public int getAnioNacimiento() {
+    public Integer getAnioNacimiento() {
         return anioNacimiento;
     }
 
-    public void setAnioNacimiento(int anioNacimiento) {
+    public void setAnioNacimiento(Integer anioNacimiento) {
         this.anioNacimiento = anioNacimiento;
     }
 
